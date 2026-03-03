@@ -1,0 +1,34 @@
+{
+  "lambdas": [
+    {
+      "name": "books-get-all",
+      "type": "dotnet",
+      "path": "lambda-functions/lambda-books/bin/Debug/net8.0/lambda-books.dll",
+      "handler": "BooksLambda.Function::GetBooksHandler"
+    },
+    {
+      "name": "books-get-one",
+      "type": "dotnet",
+      "path": "lambda-functions/lambda-books/bin/Debug/net8.0/lambda-books.dll",
+      "handler": "BooksLambda.Function::GetBookHandler"
+    },
+    {
+      "name": "greeting-dotnet",
+      "type": "dotnet",
+      "path": "lambda-functions/lambda-greeting/bin/Debug/net8.0/lambda-greeting.dll",
+      "handler": "GreetingLambda.Function::FunctionHandler"
+    },
+    {
+      "name": "greeting-js",
+      "type": "javascript",
+      "path": "lambda-functions/lambda-greeting-js/index.js",
+      "handler": "handler"
+    },
+    {
+      "name": "discount-js",
+      "type": "javascript",
+      "path": "lambda-functions/lambda-discount-js/index.js",
+      "handler": "handler"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "lambda-greeting-js",
+  "version": "1.0.0",
+  "description": "JavaScript AWS Lambda greeting function",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": ["lambda", "aws", "greeting"],
+  "author": "",
+  "license": "ISC"
+}

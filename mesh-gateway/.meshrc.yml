@@ -1,0 +1,19 @@
+sources:
+  - name: CSharpBooks
+    handler:
+      graphql:
+        endpoint: http://localhost:5000/graphql
+
+  - name: JavaScriptDiscounts
+    handler:
+      graphql:
+        endpoint: http://localhost:4000/graphql
+
+additionalTypeDefs: ../schema.graphql
+
+additionalResolvers:
+  - ./resolvers.js
+
+serve:
+  port: 3000
+  playground: true
