@@ -12,10 +12,10 @@ const schemaPath = resolve(__dirname, '../schema/schema.graphql');
 const schema = readFileSync(schemaPath, 'utf-8');
 
 // Load Lambda configuration
-const lambdaConfigPath = resolve(__dirname, 'lambdas.config.json');
+const lambdaConfigPath = resolve(__dirname, '../lambdas.config.json');
 const lambdaConfig = JSON.parse(readFileSync(lambdaConfigPath, 'utf-8'));
 
-console.log('📋 Loaded Lambda configuration:');
+console.log('📋 Loaded Lambda configuration from:', lambdaConfigPath);
 lambdaConfig.lambdas.forEach(lambda => {
   console.log(`  - ${lambda.name} (${lambda.type}): ${lambda.path}`);
 });
@@ -72,7 +72,7 @@ const lambdaInvoker = async (functionName, payload) => {
     console.log(`⚡ Executing JavaScript Lambda directly`);
     
     try {
-      const lambdaPath = resolve(__dirname, lambdaDef.path, lambdaDef.handler);
+      const lambdaPath = resolve(__dirname, '..', lambdaDef.path, lambdaDef.handler);
       const lambda = await import(`file://${lambdaPath}`);
       
       const result = await lambda.handler(payload);

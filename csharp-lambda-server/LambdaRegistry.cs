@@ -36,7 +36,7 @@ public class LambdaRegistry
 
     private LambdaConfig LoadConfiguration()
     {
-        var configPath = Path.Combine(Directory.GetCurrentDirectory(), "lambdas.config.json");
+        var configPath = Path.Combine(Directory.GetCurrentDirectory(), "../lambdas.config.json");
         
         if (!File.Exists(configPath))
         {
@@ -66,8 +66,9 @@ public class LambdaRegistry
 
             try
             {
-                // Resolve the Lambda path
-                var lambdaPath = Path.Combine(Directory.GetCurrentDirectory(), lambdaDef.Path);
+                // Resolve the Lambda path relative to project root
+                var projectRoot = Path.Combine(Directory.GetCurrentDirectory(), "..");
+                var lambdaPath = Path.Combine(projectRoot, lambdaDef.Path);
                 var binPath = Path.Combine(lambdaPath, "bin", lambdaDef.BuildConfiguration, lambdaDef.TargetFramework);
                 var dllPath = Path.Combine(binPath, lambdaDef.Assembly);
 

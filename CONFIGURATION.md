@@ -1,63 +1,35 @@
 # Lambda Configuration Guide
 
-This document explains how to configure Lambda functions in the AppSync Lambda Router.
+This document explains how to configure Lambda functions in the AppSync Lambda Router using the shared configuration file.
 
 ## Overview
 
-The system uses JSON configuration files to define Lambda functions, their types, and locations. This makes it easy to add, remove, or modify Lambda functions without changing code.
+The system uses a single JSON configuration file (`lambdas.config.json`) at the project root to define all Lambda functions. Both the AppSync Simulator and C# Lambda Server read from this shared configuration, ensuring consistency across the entire system.
 
-## Configuration Files
+## Configuration File
 
-### 1. AppSync Simulator Configuration
+### Location
 
-**Location:** `appsync-simulator/lambdas.config.json`
+**Path:** `lambdas.config.json` (project root)
 
-**Purpose:** Tells the AppSync Simulator where to find Lambda functions and how to execute them.
+Both servers resolve paths relative to the project root, making the configuration portable and consistent.
 
-**Example:**
+### Structure
+### Structure
+
 ```json
 {
   "lambdas": [
     {
       "name": "js-greeting",
       "type": "javascript",
-      "path": "../lambdas/js-greeting",
+      "path": "lambdas/js-greeting",
       "handler": "index.js"
     },
     {
       "name": "dotnet-books",
       "type": "dotnet",
-      "path": "../lambdas/dotnet-books",
-      "assembly": "dotnet-books.dll"
-    }
-  ]
-}
-```
-
-**Fields:**
-
-| Field | Required | Description | Example |
-|-------|----------|-------------|---------|
-| `name` | Yes | Unique Lambda function name | `"js-greeting"` |
-| `type` | Yes | Lambda runtime type | `"javascript"` or `"dotnet"` |
-| `path` | Yes | Relative path to Lambda directory | `"../lambdas/js-greeting"` |
-| `handler` | JavaScript only | Handler file name | `"index.js"` |
-| `assembly` | .NET only | DLL file name | `"dotnet-books.dll"` |
-
-### 2. C# Lambda Server Configuration
-
-**Location:** `csharp-lambda-server/lambdas.config.json`
-
-**Purpose:** Tells the C# Lambda Server where to find compiled .NET Lambda DLLs.
-
-**Example:**
-```json
-{
-  "lambdas": [
-    {
-      "name": "dotnet-books",
-      "type": "dotnet",
-      "path": "../lambdas/dotnet-books",
+      "path": "lambdas/dotnet-books",
       "assembly": "dotnet-books.dll",
       "buildConfiguration": "Debug",
       "targetFramework": "net8.0"
@@ -66,43 +38,52 @@ The system uses JSON configuration files to define Lambda functions, their types
 }
 ```
 
-**Fields:**
+### Fields
 
-| Field | Required | Description | Example |
-|-------|----------|-------------|---------|
-| `name` | Yes | Lambda function name (must match AppSync config) | `"dotnet-books"` |
-| `type` | Yes | Must be `"dotnet"` | `"dotnet"` |
-| `path` | Yes | Relative path to Lambda project directory | `"../lambdas/dotnet-books"` |
-| `assembly` | Yes | DLL file name | `"dotnet-books.dll"` |
-| `buildConfiguration` | Yes | Build configuration | `"Debug"` or `"Release"` |
-| `targetFramework` | Yes | .NET target framework | `"net8.0"` |
+| Field | Required | Applies To | Description | Example |
+|-------|----------|------------|-------------|---------|
+| `name` | Yes | All | Unique Lambda function name | `"js-greeting"` |
+| `type` | Yes | All | Lambda runtime type | `"javascript"` or `"dotnet"` |
+| `path` | Yes | All | Relative path from project root to Lambda directory | `"lambdas/js-greeting"` |
+| `handler` | JavaScript only | JavaScript | Handler file name | `"index.js"` |
+| `assembly` | .NET only | .NET | DLL file name | `"dotnet-books.dll"` |
+| `buildConfiguration` | .NET only | .NET | Build configuration | `"Debug"` or `"Release"` |
+| `targetFramework` | .NET only | .NET | Target framework | `"net8.0"` |
 
-**DLL Path Construction:**
+### Path Resolution
 
-The server constructs the full DLL path as:
-```
-{path}/bin/{buildConfiguration}/{targetFramework}/{assembly}
-```
+**AppSync Simulator:**
+- Reads: `<project-root>/lambdas.config.json`
+- Resolves Lambda paths: `<project-root>/{path}/{handler}`
+- Example: `<project-root>/lambdas/js-greeting/index.js`
 
-Example:
-```
-../lambdas/dotnet-books/bin/Debug/net8.0/dotnet-books.dll
-```
+**C# Lambda Server:**
+- Reads: `<project-root>/lambdas.config.json`
+- Resolves DLL paths: `<project-root>/{path}/bin/{buildConfiguration}/{targetFramework}/{assembly}`
+- Example: `<project-root>/lambdas/dotnet-books/bin/Debug/net8.0/dotnet-books.dll`
 
 ## How It Works
 
 ### Startup Flow
 
 1. **AppSync Simulator starts:**
-   - Reads `appsync-simulator/lambdas.config.json`
+   - Reads `<project-root>/lambdas.config.json`
    - Logs all configured Lambdas
    - Creates Lambda invoker function that routes based on type
 
 2. **C# Lambda Server starts:**
    - Waits for first Lambda invocation
-   - On first request, reads `csharp-lambda-server/lambdas.config.json`
+   - On first request, reads `<project-root>/lambdas.config.json`
    - Discovers and loads all configured .NET Lambda DLLs
    - Caches loaded assemblies for subsequent requests
+
+### Configuration Benefits
+
+- **Single Source of Truth**: One configuration file for all Lambda definitions
+- **Consistency**: Both servers use the same configuration
+- **Simplicity**: No need to maintain separate configs
+- **Easy Updates**: Add/remove Lambdas in one place
+- **Version Control**: Single file to track in git
 
 ### Request Flow
 
@@ -132,12 +113,12 @@ exports.handler = async (event) => {
 EOF
 ```
 
-2. Add to `appsync-simulator/lambdas.config.json`:
+2. Add to `lambdas.config.json` (project root):
 ```json
 {
   "name": "js-myfunction",
   "type": "javascript",
-  "path": "../lambdas/js-myfunction",
+  "path": "lambdas/js-myfunction",
   "handler": "index.js"
 }
 ```
@@ -179,37 +160,28 @@ public class MyResponse { public string Message { get; set; } = ""; }
 dotnet build
 ```
 
-4. Add to `appsync-simulator/lambdas.config.json`:
+4. Add to `lambdas.config.json` (project root):
 ```json
 {
   "name": "dotnet-myfunction",
   "type": "dotnet",
-  "path": "../lambdas/dotnet-myfunction",
-  "assembly": "dotnet-myfunction.dll"
-}
-```
-
-5. Add to `csharp-lambda-server/lambdas.config.json`:
-```json
-{
-  "name": "dotnet-myfunction",
-  "type": "dotnet",
-  "path": "../lambdas/dotnet-myfunction",
+  "path": "lambdas/dotnet-myfunction",
   "assembly": "dotnet-myfunction.dll",
   "buildConfiguration": "Debug",
   "targetFramework": "net8.0"
 }
 ```
 
-6. Update GraphQL schema, resolvers, and VTL templates
+5. Update GraphQL schema, resolvers, and VTL templates
 
 ## Configuration Best Practices
 
-1. **Consistent Naming:** Use the same `name` in both configuration files for .NET Lambdas
-2. **Relative Paths:** Use relative paths from the config file location
+1. **Consistent Naming:** Use descriptive, unique names for each Lambda
+2. **Relative Paths:** Always use paths relative to project root (no `..` needed)
 3. **Build Configuration:** Match `buildConfiguration` with your actual build (Debug/Release)
-4. **Version Control:** Commit configuration files to version control
-5. **Documentation:** Document Lambda purpose and parameters in comments
+4. **Version Control:** Commit `lambdas.config.json` to version control
+5. **Documentation:** Document Lambda purpose and parameters in code comments
+6. **Single Source:** Keep all Lambda definitions in the root config file
 
 ## Troubleshooting
 
@@ -217,7 +189,7 @@ dotnet build
 
 **Error:** `Lambda function 'xyz' not found in configuration`
 
-**Solution:** Check that the Lambda name in your data source matches the `name` field in `lambdas.config.json`
+**Solution:** Check that the Lambda name in your data source matches the `name` field in `lambdas.config.json` (project root)
 
 ### DLL Not Found (C# Lambda)
 

@@ -3,14 +3,16 @@
     {
       "name": "js-greeting",
       "type": "javascript",
-      "path": "../lambdas/js-greeting",
+      "path": "lambdas/js-greeting",
       "handler": "index.js"
     },
     {
       "name": "dotnet-books",
       "type": "dotnet",
-      "path": "../lambdas/dotnet-books",
-      "assembly": "dotnet-books.dll"
+      "path": "lambdas/dotnet-books",
+      "assembly": "dotnet-books.dll",
+      "buildConfiguration": "Debug",
+      "targetFramework": "net8.0"
     }
   ]
 }

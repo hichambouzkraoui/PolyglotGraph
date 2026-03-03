@@ -35,21 +35,20 @@ A proof-of-concept demonstrating polyglot Lambda functions (JavaScript and C#) u
     Query.book.response.vtl
     Query.greeting.request.vtl
     Query.greeting.response.vtl
-  lambdas.config.json              # Lambda configuration
   server.js                        # Main server file
 /csharp-lambda-server              # C# Lambda executor (ASP.NET Core)
-  lambdas.config.json              # C# Lambda configuration
 /schema                            # GraphQL schema
+lambdas.config.json                # Shared Lambda configuration (ROOT)
 ```
 
 ## Features
 
 - **AWS AppSync Simulator**: Authentic AppSync experience with VTL templates
-- **Configuration-Driven**: Lambda locations and types defined in `lambdas.config.json`
+- **Shared Configuration**: Single `lambdas.config.json` at project root for all Lambda definitions
 - **JavaScript Lambdas**: Executed directly by the simulator using dynamic imports
 - **C# Lambdas**: Forwarded to ASP.NET Core server which loads and executes Lambda DLLs
 - **Unified Schema**: Single GraphQL schema for all resolvers
-- **Dynamic Discovery**: Lambdas are discovered from configuration on startup/first request
+- **Dynamic Discovery**: Lambdas are discovered from shared configuration on startup/first request
 - **VTL Templates**: Request/response mapping templates just like real AppSync
 
 ## Quick Start
@@ -110,12 +109,12 @@ curl -X POST http://localhost:20002/graphql \
 
 1. All GraphQL requests go to the AppSync Simulator (port 20002)
 2. AppSync Simulator processes VTL request templates
-3. Lambda data sources check the configuration (`lambdas.config.json`) to determine Lambda type
+3. Lambda data sources check the shared configuration (`lambdas.config.json` at root) to determine Lambda type
 4. Based on type:
    - **JavaScript**: Execute directly using dynamic import from configured path
    - **.NET**: Forward to C# Lambda Server (port 5000)
 5. C# Lambda Server:
-   - Loads its own `lambdas.config.json` on first request
+   - Loads the same shared `lambdas.config.json` from project root on first request
    - Discovers and loads Lambda DLLs from configured paths
    - Routes requests to appropriate handler methods based on field name
 6. VTL response templates process the Lambda results
@@ -123,13 +122,17 @@ curl -X POST http://localhost:20002/graphql \
 
 ## Lambda Configuration
 
-Both the AppSync Simulator and C# Lambda Server use `lambdas.config.json` files to define Lambda functions.
+The project uses a single shared `lambdas.config.json` file at the project root to define all Lambda functions. Both the AppSync Simulator and C# Lambda Server read from this same configuration file.
 
 For detailed configuration documentation, see [CONFIGURATION.md](CONFIGURATION.md).
 
-### Quick Reference
+### Configuration File
 
-**AppSync Simulator** (`appsync-simulator/lambdas.config.json`):
+**Location:** `lambdas.config.json` (project root)
+
+**Example:**
+
+**Example:**
 
 ```json
 {
@@ -137,35 +140,13 @@ For detailed configuration documentation, see [CONFIGURATION.md](CONFIGURATION.m
     {
       "name": "js-greeting",
       "type": "javascript",
-      "path": "../lambdas/js-greeting",
+      "path": "lambdas/js-greeting",
       "handler": "index.js"
     },
     {
       "name": "dotnet-books",
       "type": "dotnet",
-      "path": "../lambdas/dotnet-books",
-      "assembly": "dotnet-books.dll"
-    }
-  ]
-}
-```
-
-**Fields:**
-- `name`: Lambda function name (used in data sources)
-- `type`: Either `javascript` or `dotnet`
-- `path`: Relative path to Lambda directory
-- `handler`: (JavaScript only) Handler file name
-- `assembly`: (.NET only) DLL file name
-
-**C# Lambda Server** (`csharp-lambda-server/lambdas.config.json`):
-
-```json
-{
-  "lambdas": [
-    {
-      "name": "dotnet-books",
-      "type": "dotnet",
-      "path": "../lambdas/dotnet-books",
+      "path": "lambdas/dotnet-books",
       "assembly": "dotnet-books.dll",
       "buildConfiguration": "Debug",
       "targetFramework": "net8.0"
@@ -174,11 +155,19 @@ For detailed configuration documentation, see [CONFIGURATION.md](CONFIGURATION.m
 }
 ```
 
-**Additional Fields:**
-- `buildConfiguration`: Build configuration (Debug/Release)
-- `targetFramework`: Target framework (e.g., net8.0)
+**Fields:**
+- `name`: Lambda function name (used in data sources)
+- `type`: Either `javascript` or `dotnet`
+- `path`: Relative path from project root to Lambda directory
+- `handler`: (JavaScript only) Handler file name
+- `assembly`: (.NET only) DLL file name
+- `buildConfiguration`: (.NET only) Build configuration (Debug/Release)
+- `targetFramework`: (.NET only) Target framework (e.g., net8.0)
 
-The server uses these to construct the path: `{path}/bin/{buildConfiguration}/{targetFramework}/{assembly}`
+**Path Resolution:**
+- AppSync Simulator: Resolves paths relative to project root
+- C# Lambda Server: Resolves paths relative to project root
+- Both servers read the same configuration file for consistency
 
 ## VTL Templates
 
