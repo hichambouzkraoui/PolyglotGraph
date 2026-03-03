@@ -1,0 +1,15 @@
+{
+  "name": "appsync-simulator",
+  "version": "1.0.0",
+  "description": "AppSync Simulator with C# Lambda routing",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "amplify-appsync-simulator": "^2.4.1",
+    "express": "^4.18.2",
+    "axios": "^1.6.0"
+  }
+}

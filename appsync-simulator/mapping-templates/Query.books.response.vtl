@@ -1,0 +1,7 @@
+#if($context.result.books)
+  $utils.toJson($context.result.books)
+#elseif($context.result.Books)
+  $utils.toJson($context.result.Books)
+#else
+  $utils.toJson($context.result)
+#end

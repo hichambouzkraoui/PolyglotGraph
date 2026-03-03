@@ -1,0 +1,14 @@
+type Book {
+  id: Int!
+  title: String!
+  price: Float!
+}
+
+type Query {
+  # C# Lambda via HotChocolate
+  books: [Book!]!
+  book(id: Int!): Book
+  
+  # JavaScript Lambda (direct)
+  greeting(name: String!): String!
+}

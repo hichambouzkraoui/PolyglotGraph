@@ -1,0 +1,12 @@
+{
+  "lambdas": [
+    {
+      "name": "dotnet-books",
+      "type": "dotnet",
+      "path": "../lambdas/dotnet-books",
+      "assembly": "dotnet-books.dll",
+      "buildConfiguration": "Debug",
+      "targetFramework": "net8.0"
+    }
+  ]
+}

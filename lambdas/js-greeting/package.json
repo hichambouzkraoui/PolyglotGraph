@@ -1,0 +1,7 @@
+{
+  "name": "js-greeting-lambda",
+  "version": "1.0.0",
+  "description": "JavaScript Lambda for greeting",
+  "main": "index.js",
+  "type": "commonjs"
+}

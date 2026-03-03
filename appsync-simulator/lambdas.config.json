@@ -1,0 +1,16 @@
+{
+  "lambdas": [
+    {
+      "name": "js-greeting",
+      "type": "javascript",
+      "path": "../lambdas/js-greeting",
+      "handler": "index.js"
+    },
+    {
+      "name": "dotnet-books",
+      "type": "dotnet",
+      "path": "../lambdas/dotnet-books",
+      "assembly": "dotnet-books.dll"
+    }
+  ]
+}

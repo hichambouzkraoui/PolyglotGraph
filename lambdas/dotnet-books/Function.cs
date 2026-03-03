@@ -5,7 +5,7 @@ using Amazon.Lambda.Core;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
-namespace BooksLambda;
+namespace DotNetBooksLambda;
 
 public class Function
 {
@@ -18,8 +18,8 @@ public class Function
 
     public GetBooksResponse GetBooksHandler(GetBooksRequest request, ILambdaContext context)
     {
-        context.Logger.LogInformation("📚 Books Lambda: Getting all books");
-        context.Logger.LogInformation($"✅ Books Lambda: Returning {Books.Count} books");
+        context.Logger.LogInformation("📚 C# Lambda: Getting all books");
+        context.Logger.LogInformation($"✅ C# Lambda: Returning {Books.Count} books");
         
         return new GetBooksResponse
         {
@@ -29,17 +29,17 @@ public class Function
 
     public GetBookResponse GetBookHandler(GetBookRequest request, ILambdaContext context)
     {
-        context.Logger.LogInformation($"📖 Books Lambda: Getting book with id {request.Id}");
+        context.Logger.LogInformation($"📖 C# Lambda: Getting book with id {request.Id}");
         
         var book = Books.FirstOrDefault(b => b.Id == request.Id);
         
         if (book != null)
         {
-            context.Logger.LogInformation($"✅ Books Lambda: Found book '{book.Title}'");
+            context.Logger.LogInformation($"✅ C# Lambda: Found book '{book.Title}'");
         }
         else
         {
-            context.Logger.LogInformation($"❌ Books Lambda: Book not found");
+            context.Logger.LogInformation($"❌ C# Lambda: Book not found");
         }
         
         return new GetBookResponse
@@ -49,9 +49,16 @@ public class Function
     }
 }
 
+public class Book
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+}
+
 public class GetBooksRequest
 {
-    // Empty request for getting all books
+    // Empty request
 }
 
 public class GetBooksResponse
